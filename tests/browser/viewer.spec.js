@@ -16,7 +16,8 @@ test('loads demo, switches theme and produces a print-only PDF', async ({page}, 
   await expect(page.locator('.tool-window')).toBeHidden();
   await expect(page.locator('#invoice')).toBeVisible();
   await expect(page.locator('#invoice')).toHaveCSS('background-color','rgb(255, 255, 255)');
-  await page.pdf({path:testInfo.outputPath('invoice.pdf'), format:'A4', preferCSSPageSize:true});
+  const pdf = await page.pdf({path:testInfo.outputPath('invoice.pdf'), format:'A4', preferCSSPageSize:true});
+  expect(pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)?.length).toBe(1);
 });
 
 test('reads CII and credit note, switches documents and clears data without uploading', async ({page}) => {
