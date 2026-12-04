@@ -96,7 +96,7 @@ function parseXml(xmlString) {
     parser = new globalThis.DOMParser();
   }
   const document = parser.parseFromString(xmlString, "application/xml");
-  const parserErrors = document ? descendants(document, "http://www.mozilla.org/newlayout/xml/parsererror.xml", "parsererror") : [];
+  const parserErrors = document ? descendants(document, "*", "parsererror") : [];
   if (!document?.documentElement || parserMessages.length || parserErrors.length || document.documentElement.localName === "parsererror") {
     throw new Error("Die XML-Datei ist nicht wohlgeformt.");
   }

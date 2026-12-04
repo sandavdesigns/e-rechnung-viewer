@@ -45,6 +45,10 @@ test('rejects hostile and malformed files without leaving an old invoice printab
   await page.locator('#files').setInputFiles(fixture('invalid.xml'));
   await expect(page.locator('#error')).toContainText('nicht wohlgeformt');
   await expect(page.locator('#viewer')).toBeHidden();
+  const broken = (await readFile('public/example.xml','utf8')).replace('</Invoice>','');
+  await page.locator('#files').setInputFiles({name:'broken.xml',mimeType:'application/xml',buffer:Buffer.from(broken)});
+  await expect(page.locator('#error')).toContainText('nicht wohlgeformt');
+  await expect(page.locator('#viewer')).toBeHidden();
 });
 
 test('renders XML markup as text and handles long invoice print layout', async ({page},testInfo) => {
