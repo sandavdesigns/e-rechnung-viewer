@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<CreditNote xmlns="urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2" xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2">
+  <cbc:ID>GS-9</cbc:ID><cbc:IssueDate>2026-12-03</cbc:IssueDate><cbc:DocumentCurrencyCode>EUR</cbc:DocumentCurrencyCode>
+  <cac:CreditNoteLine><cbc:ID>1</cbc:ID><cbc:CreditedQuantity unitCode="C62">1</cbc:CreditedQuantity><cbc:LineExtensionAmount currencyID="EUR">-25.00</cbc:LineExtensionAmount><cac:Item><cbc:Name>Gutschrift</cbc:Name></cac:Item><cac:Price><cbc:PriceAmount currencyID="EUR">-25.00</cbc:PriceAmount></cac:Price></cac:CreditNoteLine>
+  <cac:LegalMonetaryTotal><cbc:PayableAmount currencyID="EUR">-29.75</cbc:PayableAmount></cac:LegalMonetaryTotal>
+</CreditNote>

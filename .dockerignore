@@ -1,0 +1,17 @@
+.git
+.github
+node_modules
+npm-debug.log*
+Dockerfile
+compose.yaml
+docker-compose.yml
+portainer-stack.yml
+README.md
+.gitignore
+.dockerignore
+tests
+
+graphify-out
+test-results
+playwright-report
+AGENTS.md

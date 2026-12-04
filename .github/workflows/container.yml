@@ -1,0 +1,84 @@
+name: Container image
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: sandavdesigns/e-rechnung-viewer
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: Build and smoke-test hardened container
+        run: |
+          docker compose config --quiet
+          docker compose build
+          docker compose up -d
+          trap 'docker compose logs; docker compose down' EXIT
+          for attempt in $(seq 1 20); do
+            if curl --fail --silent http://localhost:8090/ > /tmp/viewer.html; then break; fi
+            sleep 1
+          done
+          grep -q 'E-Rechnung ansehen' /tmp/viewer.html
+          curl --fail --silent http://localhost:8090/parser.js -o /tmp/parser.js
+          grep -q 'parseInvoice' /tmp/parser.js
+          curl --fail --silent -I http://localhost:8090/ -o /tmp/headers.txt
+          grep -qi 'Content-Security-Policy:' /tmp/headers.txt
+          test "$(docker compose ps --status running -q | wc -l)" -eq 1
+          npx playwright install --with-deps chromium
+          npx playwright test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-checks
+          path: test-results/
+          retention-days: 7
+
+  publish:
+    needs: test
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          tags: |
+            type=ref,event=branch
+            type=ref,event=tag
+            type=raw,value=latest,enable={{is_default_branch}}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          platforms: linux/amd64,linux/arm64
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
